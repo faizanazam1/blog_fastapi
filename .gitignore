@@ -10,3 +10,7 @@ wheels/
 .venv
 
 todo.txt
+# Local secrets, database and uploads
+.env
+blog.db
+media/

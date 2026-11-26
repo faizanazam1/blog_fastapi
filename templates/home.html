@@ -1,27 +1,15 @@
 {% extends "layout.html" %}
 {% block content %}
-    {% for post in posts %}
-        <article class="content-section py-3 px-4 mb-4">
-            <div class="d-flex align-items-start gap-4">
-                <img class="rounded-circle article-img flex-shrink-0"
-                     src="{{ post.author.image_path }}"
-                     alt="{{ post.author.username }}'s profile picture"
-                     width="64"
-                     height="64"
-                     loading="lazy">
-                <div class="flex-grow-1">
-                    <div class="article-metadata mb-2">
-                        <a class="me-2"
-                           href="{{ url_for("user_posts", user_id=post.author.id) }}">{{ post.author.username }}</a>
-                        <small class="text-body-secondary">{{ post.date_posted.strftime("%B %d, %Y") }}</small>
-                    </div>
-                    <h2>
-                        <a class="article-title"
-                           href="{{ url_for("post_page", post_id=post.id) }}">{{ post.title }}</a>
-                    </h2>
-                    <p class="article-content">{{ post.content }}</p>
-                </div>
-            </div>
-        </article>
-    {% endfor %}
+    <div id="post-list">
+        {% include "_post_cards.html" %}
+    </div>
+    {% if not posts %}
+        <p class="text-body-secondary">No posts yet.</p>
+    {% endif %}
+    {% if has_more %}
+        <button type="button"
+                class="btn btn-outline-secondary w-100 mb-4 load-more"
+                data-url="{{ url_for('posts_fragment') }}"
+                data-target="post-list">Load more</button>
+    {% endif %}
 {% endblock content %}

@@ -9,13 +9,19 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
-    pass
+    password: str = Field(min_length=8, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 
 class UserResponse(UserBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    role: str
     image_file: str | None
     image_path: str
 
@@ -32,7 +38,7 @@ class PostBase(BaseModel):
 
 
 class PostCreate(PostBase):
-    user_id: int  # TEMPORARY
+    pass
 
 
 class PostUpdate(BaseModel):
@@ -45,5 +51,26 @@ class PostResponse(PostBase):
 
     id: int
     user_id: int
+    date_posted: datetime
+    author: UserResponse
+
+
+class CommentCreate(BaseModel):
+    content: str = Field(min_length=1, max_length=2000)
+    parent_id: int | None = None
+
+
+class CommentUpdate(BaseModel):
+    content: str = Field(min_length=1, max_length=2000)
+
+
+class CommentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    content: str
+    post_id: int
+    user_id: int
+    parent_id: int | None
     date_posted: datetime
     author: UserResponse

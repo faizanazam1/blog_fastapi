@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block content %}
+    <div class="content-section py-3 px-4 mb-4">
+        <h2 class="mb-3">{{ title }}</h2>
+        <div id="form-error" class="alert alert-danger d-none" role="alert"></div>
+        <form id="post-form">
+            <div class="mb-3">
+                <label for="post-title" class="form-label">Title</label>
+                <input type="text"
+                       class="form-control"
+                       id="post-title"
+                       maxlength="100"
+                       value="{{ post.title if post else '' }}"
+                       required>
+            </div>
+            <div class="mb-3">
+                <label for="post-content" class="form-label">Content</label>
+                <textarea class="form-control" id="post-content" rows="10" required>{{ post.content if post else '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-outline-info">{{ "Save Changes" if post else "Publish" }}</button>
+            {% if post %}
+                <a class="btn btn-outline-secondary ms-1"
+                   href="{{ url_for('post_page', post_id=post.id) }}">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+{% endblock content %}
+{% block scripts %}
+    <script>
+        const postId = {{ post.id if post else "null" }};
+
+        document.getElementById("post-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const data = {
+                title: document.getElementById("post-title").value,
+                content: document.getElementById("post-content").value,
+            };
+            const result = postId === null
+                ? await sendJson("/api/posts", "POST", data)
+                : await sendJson(`/api/posts/${postId}`, "PATCH", data);
+
+            if (result.ok) {
+                window.location.href = `/posts/${result.data.id}`;
+            } else {
+                showError(document.getElementById("form-error"), errorMessage(result.data));
+            }
+        });
+    </script>
+{% endblock scripts %}

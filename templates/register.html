@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+{% block content %}
+    <div class="content-section py-3 px-4 mb-4">
+        <h2 class="mb-3">Register</h2>
+        <div id="form-error" class="alert alert-danger d-none" role="alert"></div>
+        <form id="register-form">
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" maxlength="50" required>
+                <div class="form-text">This can't be changed later.</div>
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" maxlength="120" required>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" minlength="8" required>
+                <div class="form-text">At least 8 characters.</div>
+            </div>
+            <div class="mb-3">
+                <label for="password-repeat" class="form-label">Repeat password</label>
+                <input type="password" class="form-control" id="password-repeat" required>
+            </div>
+            <button type="submit" class="btn btn-outline-info">Sign Up</button>
+        </form>
+        <p class="mt-3 mb-0 text-body-secondary">
+            Already have an account? <a href="{{ url_for('login_page') }}">Log in</a>
+        </p>
+    </div>
+{% endblock content %}
+{% block scripts %}
+    <script>
+        document.getElementById("register-form").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const errorBox = document.getElementById("form-error");
+
+            const password = document.getElementById("password").value;
+            if (password !== document.getElementById("password-repeat").value) {
+                showError(errorBox, "Passwords don't match.");
+                return;
+            }
+
+            const result = await sendJson("/api/register", "POST", {
+                username: document.getElementById("username").value,
+                email: document.getElementById("email").value,
+                password: password,
+            });
+
+            if (result.ok) {
+                window.location.href = "/";
+            } else {
+                showError(errorBox, errorMessage(result.data));
+            }
+        });
+    </script>
+{% endblock scripts %}

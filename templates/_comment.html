@@ -1,0 +1,41 @@
+<div class="comment d-flex align-items-start gap-3 mb-3" data-comment-id="{{ comment.id }}">
+    <img class="rounded-circle flex-shrink-0"
+         src="{{ comment.author.image_path }}"
+         alt="{{ comment.author.username }}'s profile picture"
+         width="40"
+         height="40"
+         loading="lazy">
+    <div class="flex-grow-1">
+        <div class="small mb-1">
+            <a class="me-2"
+               href="{{ url_for('user_posts', user_id=comment.author.id) }}">{{ comment.author.username }}</a>
+            <span class="text-body-secondary">{{ comment.date_posted.strftime("%B %d, %Y") }}</span>
+        </div>
+        <p class="comment-content mb-1">{{ comment.content }}</p>
+        {% if can_edit_comment(current_user, comment) %}
+            <form class="edit-comment-form d-none mb-2">
+                <div class="alert alert-danger d-none form-error py-1 px-2 small"></div>
+                <textarea class="form-control mb-2" rows="3" maxlength="2000" required>{{ comment.content }}</textarea>
+                <button type="submit" class="btn btn-sm btn-outline-info">Save</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="cancel-edit">Cancel</button>
+            </form>
+        {% endif %}
+        <div class="comment-actions small">
+            {% if current_user %}
+                <button type="button"
+                        class="btn btn-link btn-sm p-0 me-2"
+                        data-action="reply"
+                        data-parent-id="{{ top.id }}"
+                        {% if comment.parent_id %}data-mention="{{ comment.author.username }}"{% endif %}>Reply</button>
+            {% endif %}
+            {% if can_edit_comment(current_user, comment) %}
+                <button type="button" class="btn btn-link btn-sm p-0 me-2" data-action="edit">Edit</button>
+            {% endif %}
+            {% if can_delete_comment(current_user, comment) %}
+                <button type="button"
+                        class="btn btn-link btn-sm p-0 text-danger"
+                        data-action="delete">Delete</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
