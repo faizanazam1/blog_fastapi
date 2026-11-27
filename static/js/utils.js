@@ -52,6 +52,35 @@ document.querySelectorAll(".load-more").forEach((button) => {
     });
 });
 
+function showRepostState(postId, reposted, count) {
+    document.querySelectorAll(`.repost-button[data-post-id="${postId}"]`).forEach((button) => {
+        button.dataset.reposted = reposted ? "true" : "false";
+        button.classList.toggle("btn-success", reposted);
+        button.classList.toggle("btn-outline-secondary", !reposted);
+        button.querySelector(".repost-label").textContent = reposted ? "Reposted" : "Repost";
+        button.querySelector(".repost-count").textContent = count;
+    });
+}
+
+document.addEventListener("click", async (event) => {
+    const button = event.target.closest(".repost-button");
+    if (!button) {
+        return;
+    }
+    const postId = button.dataset.postId;
+    const method = button.dataset.reposted === "true" ? "DELETE" : "POST";
+
+    button.disabled = true;
+    const result = await sendJson(`/api/posts/${postId}/repost`, method);
+    button.disabled = false;
+
+    if (result.ok) {
+        showRepostState(postId, result.data.reposted, result.data.repost_count);
+    } else {
+        alert(errorMessage(result.data));
+    }
+});
+
 const logoutButton = document.getElementById("logout-button");
 if (logoutButton) {
     logoutButton.addEventListener("click", async () => {

@@ -66,7 +66,8 @@
                                     <a class="nav-link me-md-2" href="{{ url_for('new_post_page') }}">New Post</a>
                                 {% endif %}
                                 <a class="nav-link me-md-2"
-                                   href="{{ url_for("user_posts", user_id=current_user.id) }}">{{ current_user.username }}</a>
+                                   href="{{ url_for("profile_page", username=current_user.username) }}">{{ current_user.username }}</a>
+                                <a class="nav-link me-md-2" href="{{ url_for('account_page') }}">Account</a>
                                 <button id="logout-button"
                                         class="btn btn-outline-light mb-2 mb-md-0 me-md-3"
                                         type="button">Logout</button>

@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% block content %}
+    <div class="content-section py-3 px-4 mb-4">
+        <h2 class="mb-3">Profile Picture</h2>
+        <div id="avatar-error" class="alert alert-danger d-none" role="alert"></div>
+        <div class="d-flex align-items-center gap-4 mb-3">
+            <img class="rounded-circle account-img"
+                 src="{{ current_user.image_path }}"
+                 alt="Your profile picture">
+            <div>
+                <p class="mb-1">{{ current_user.username }}</p>
+                <p class="text-body-secondary small mb-0">{{ current_user.email }}</p>
+            </div>
+        </div>
+        <form id="avatar-form" class="mb-2">
+            <input type="file"
+                   class="form-control mb-2"
+                   id="avatar-file"
+                   accept="image/jpeg,image/png,image/webp"
+                   required>
+            <div class="form-text mb-2">JPG, PNG or WebP, up to 2 MB.</div>
+            <button type="submit" class="btn btn-outline-info">Upload</button>
+            {% if current_user.image_file %}
+                <button type="button" id="remove-avatar" class="btn btn-outline-secondary ms-1">Remove picture</button>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="content-section py-3 px-4 mb-4">
+        <h2 class="mb-3">Change Password</h2>
+        <div id="password-error" class="alert alert-danger d-none" role="alert"></div>
+        <div id="password-success" class="alert alert-success d-none" role="alert"></div>
+        <form id="password-form">
+            <div class="mb-3">
+                <label for="current-password" class="form-label">Current password</label>
+                <input type="password" class="form-control" id="current-password" required>
+            </div>
+            <div class="mb-3">
+                <label for="new-password" class="form-label">New password</label>
+                <input type="password" class="form-control" id="new-password" minlength="8" required>
+                <div class="form-text">At least 8 characters.</div>
+            </div>
+            <div class="mb-3">
+                <label for="new-password-repeat" class="form-label">Repeat new password</label>
+                <input type="password" class="form-control" id="new-password-repeat" required>
+            </div>
+            <button type="submit" class="btn btn-outline-info">Change Password</button>
+        </form>
+    </div>
+
+    {% if current_user.role != "owner" %}
+        <div class="content-section py-3 px-4 mb-4 border border-danger">
+            <h2 class="mb-2 text-danger">Delete Account</h2>
+            <p class="text-body-secondary">
+                This removes your account, comments and reposts{% if current_user.role == "admin" %}, and every post you wrote{% endif %}. It can't be undone.
+            </p>
+            <button type="button"
+                    id="delete-account"
+                    class="btn btn-outline-danger"
+                    data-username="{{ current_user.username }}">Delete my account</button>
+        </div>
+    {% endif %}
+{% endblock content %}
+{% block scripts %}
+    <script src="{{ url_for('static', path='js/account.js') }}"></script>
+{% endblock scripts %}

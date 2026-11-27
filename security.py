@@ -67,3 +67,9 @@ def require_admin(user=Depends(get_current_user)):
     if not is_admin(user):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can do that")
     return user
+
+
+def require_owner(user=Depends(get_current_user)):
+    if user.role != "owner":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the owner can do that")
+    return user

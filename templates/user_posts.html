@@ -1,8 +1,0 @@
-{% extends "layout.html" %}
-{% block content %}
-    <h1 class="mb-4">Posts by {{ user.username }}</h1>
-    {% include "_post_cards.html" %}
-    {% if not posts %}
-        <p class="text-body-secondary">No posts by this user yet.</p>
-    {% endif %}
-{% endblock content %}

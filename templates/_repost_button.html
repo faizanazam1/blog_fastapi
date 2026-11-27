@@ -1,0 +1,12 @@
+{% if current_user %}
+    {% set reposted = post.is_reposted_by(current_user) %}
+    <button type="button"
+            class="btn btn-sm repost-button {{ 'btn-success' if reposted else 'btn-outline-secondary' }}"
+            data-post-id="{{ post.id }}"
+            data-reposted="{{ 'true' if reposted else 'false' }}">
+        <span class="repost-label">{{ "Reposted" if reposted else "Repost" }}</span>
+        (<span class="repost-count">{{ post.reposts | length }}</span>)
+    </button>
+{% else %}
+    <span class="small text-body-secondary">{{ post.reposts | length }} reposts</span>
+{% endif %}

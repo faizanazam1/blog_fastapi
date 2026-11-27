@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 
 import models
 from database import get_db
-from schemas import PostCreate, PostResponse, PostUpdate
-from security import can_manage_post, get_current_user_optional, require_admin
+from schemas import PostCreate, PostResponse, PostUpdate, RepostStatus
+from security import can_manage_post, get_current_user, get_current_user_optional, require_admin
 from templating import templates
 
 router = APIRouter()
@@ -19,15 +19,8 @@ def get_post_or_404(db: Session, post_id: int):
     return post
 
 
-def get_user_or_404(db: Session, user_id: int):
-    user = db.query(models.User).filter(models.User.id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    return user
-
-
-def get_page(query, offset: int, limit: int = PAGE_SIZE):
-    posts = query.order_by(models.Post.date_posted.desc()).offset(offset).limit(limit + 1).all()
+def get_page(query, offset: int, limit: int = PAGE_SIZE, order_by=models.Post.date_posted.desc()):
+    posts = query.order_by(order_by).offset(offset).limit(limit + 1).all()
     return posts[:limit], len(posts) > limit
 
 
@@ -160,3 +153,28 @@ def delete_post(post_id: int, db: Session = Depends(get_db), current_user=Depend
     check_can_manage(current_user, post)
     db.delete(post)
     db.commit()
+
+
+def repost_status(post, user):
+    return RepostStatus(reposted=post.is_reposted_by(user), repost_count=len(post.reposts))
+
+
+@router.post("/api/posts/{post_id}/repost", response_model=RepostStatus)
+def repost(post_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    post = get_post_or_404(db, post_id)
+    if not post.is_reposted_by(current_user):
+        db.add(models.Repost(user_id=current_user.id, post_id=post.id))
+        db.commit()
+        db.refresh(post)
+    return repost_status(post, current_user)
+
+
+@router.delete("/api/posts/{post_id}/repost", response_model=RepostStatus)
+def undo_repost(post_id: int, db: Session = Depends(get_db), current_user=Depends(get_current_user)):
+    post = get_post_or_404(db, post_id)
+    db.query(models.Repost).filter(
+        models.Repost.post_id == post.id, models.Repost.user_id == current_user.id
+    ).delete()
+    db.commit()
+    db.refresh(post)
+    return repost_status(post, current_user)

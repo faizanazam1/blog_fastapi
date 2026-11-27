@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from database import Base
@@ -18,6 +18,7 @@ class User(Base):
 
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
     comments = relationship("Comment", back_populates="author", cascade="all, delete-orphan")
+    reposts = relationship("Repost", back_populates="user", cascade="all, delete-orphan")
 
     @property
     def image_path(self):
@@ -37,6 +38,10 @@ class Post(Base):
 
     author = relationship("User", back_populates="posts")
     comments = relationship("Comment", back_populates="post", cascade="all, delete-orphan")
+    reposts = relationship("Repost", back_populates="post", cascade="all, delete-orphan")
+
+    def is_reposted_by(self, user):
+        return user is not None and any(repost.user_id == user.id for repost in self.reposts)
 
 
 class Comment(Base):
@@ -58,3 +63,16 @@ class Comment(Base):
         cascade="all, delete-orphan",
         order_by="Comment.date_posted",
     )
+
+
+class Repost(Base):
+    __tablename__ = "reposts"
+    __table_args__ = (UniqueConstraint("user_id", "post_id"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    post_id = Column(Integer, ForeignKey("posts.id"), nullable=False, index=True)
+    date_reposted = Column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
+    user = relationship("User", back_populates="reposts")
+    post = relationship("Post", back_populates="reposts")
