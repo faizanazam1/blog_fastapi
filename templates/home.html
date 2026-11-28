@@ -8,8 +8,8 @@
     {% endif %}
     {% if has_more %}
         <button type="button"
-                class="btn btn-outline-secondary w-100 mb-4 load-more"
+                class="more-button load-more"
                 data-url="{{ url_for('posts_fragment') }}"
-                data-target="post-list">Load more</button>
+                data-target="post-list">Older posts</button>
     {% endif %}
 {% endblock content %}

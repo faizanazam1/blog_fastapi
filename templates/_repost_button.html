@@ -8,5 +8,5 @@
         (<span class="repost-count">{{ post.reposts | length }}</span>)
     </button>
 {% else %}
-    <span class="small text-body-secondary">{{ post.reposts | length }} reposts</span>
+    <span class="small text-body-secondary">{{ post.reposts | length }} {{ "repost" if post.reposts | length == 1 else "reposts" }}</span>
 {% endif %}

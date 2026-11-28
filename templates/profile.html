@@ -40,7 +40,7 @@
         {% endif %}
         {% if more_posts %}
             <button type="button"
-                    class="btn btn-outline-secondary w-100 mb-4 load-more"
+                    class="more-button load-more"
                     data-url="{{ url_for('user_posts_fragment', username=user.username) }}"
                     data-target="user-posts">Load more posts</button>
         {% endif %}
@@ -57,7 +57,7 @@
     {% endif %}
     {% if more_reposts %}
         <button type="button"
-                class="btn btn-outline-secondary w-100 mb-4 load-more"
+                class="more-button load-more"
                 data-url="{{ url_for('user_reposts_fragment', username=user.username) }}"
                 data-target="user-reposts">Load more reposts</button>
     {% endif %}
