@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.orm import Session
 
 import models
-from config import ACCESS_TOKEN_EXPIRE_MINUTES, COOKIE_SECURE
+from config import ACCESS_TOKEN_EXPIRE_MINUTES
 from database import get_db
 from schemas import LoginRequest, UserCreate, UserResponse
 from security import (
@@ -35,7 +35,6 @@ def set_login_cookie(response: Response, user: models.User):
         max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         httponly=True,
         samesite="lax",
-        secure=COOKIE_SECURE,
     )
 
 
